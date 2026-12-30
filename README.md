@@ -1,3 +1,13 @@
+> **【本项目代码说明（中文协作者先看这里）】**
+> 本仓库是官方 `camel-ai/oasis` 的 fork，承载“公共危机红蓝信息博弈模拟”的仿真代码与可视化界面。
+> 我们的改动位于分支 **`crisis-red-blue`**，外层研究文档与实验结果仓库为 [`wybert/information-flow-simulation-control`](https://github.com/wybert/information-flow-simulation-control)。
+> - 红蓝博弈仿真代码：[`crisis/`](crisis/)（澄川市 Scenario A 场景引擎、权限隔离红蓝控制器、多轮闭环与快照、三层指标与 M0–M4 运行脚本）
+> - 可视化 Web 界面：[`web_ui/`](web_ui/)（7 页界面，含第 7 页「红蓝攻防」看板；启动：`./web_ui/start.sh`）
+> - 项目实验与 AI 协作规范：[`AGENTS.md`](AGENTS.md)
+> - 一键同时获取代码与研究文档：`git clone --recurse-submodules https://github.com/wybert/information-flow-simulation-control.git`
+>
+> 以下为 OASIS 官方原版 README。
+
 <div align="center">
   <a href="https://www.camel-ai.org/">
     <img src="assets/banner.png" alt=banner>
