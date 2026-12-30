@@ -184,6 +184,8 @@ async def generate_agents_100w(
     recsys_type: str = "twitter",
     twitter: Platform = None,
     available_actions: list[ActionType] = None,
+    message_window_size: int | None = None,
+    max_comments_per_post: int | None = None,
 ) -> List:
     """ TODO: need update the description of args.
     Generate and return a dictionary of agents from the agent
@@ -252,6 +254,8 @@ async def generate_agents_100w(
             model=model,
             agent_graph=agent_graph,
             available_actions=available_actions,
+            message_window_size=message_window_size,
+            max_comments_per_post=max_comments_per_post,
         )
 
         agent_graph.append(agent)

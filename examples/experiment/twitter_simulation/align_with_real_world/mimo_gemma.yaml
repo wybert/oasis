@@ -1,0 +1,38 @@
+---
+data:
+  db_path: data/info_spreading_111_mimo_gemma.db
+  csv_path: data/twitter_dataset/anonymous_topic_200_1h/False_Business_0.csv
+simulation:
+  num_timesteps: 30
+  clock_factor: 60
+  recsys_type: twhin-bert
+  activate_prob: 0.1
+  random_seed: 42
+  available_actions:
+    - do_nothing
+    - repost
+    - like_post
+    - follow
+inference:
+  scheduling_strategy: round_robin
+  metrics_path: ./data/experiment_metrics/info_spreading_111_requests.jsonl
+  backends:
+    - model_type: mimo-v2.6-flash
+      url: https://token-plan-cn.xiaomimimo.com/v1
+      api_key_env: MIMO_API_KEY
+      timeout: 120
+      min_request_interval: 0.6
+      model_config_dict:
+        max_completion_tokens: 1024
+        extra_body:
+          thinking:
+            type: disabled
+    - model_type: gemma4-e2b
+      url: http://127.0.0.1:8081/v1
+      timeout: 120
+      model_config_dict:
+        max_tokens: 1024
+        temperature: 0.0
+        extra_body:
+          chat_template_kwargs:
+            enable_thinking: false

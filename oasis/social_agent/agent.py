@@ -67,11 +67,16 @@ class SocialAgent(ChatAgent):
                  available_actions: list[ActionType] = None,
                  tools: Optional[List[Union[FunctionTool, Callable]]] = None,
                  max_iteration: int = 1,
-                 interview_record: bool = False):
+                 interview_record: bool = False,
+                 message_window_size: int | None = None,
+                 max_comments_per_post: int | None = None):
         self.social_agent_id = agent_id
         self.user_info = user_info
         self.channel = channel or Channel()
-        self.env = SocialEnvironment(SocialAction(agent_id, self.channel))
+        self.env = SocialEnvironment(
+            SocialAction(agent_id, self.channel),
+            max_comments_per_post=max_comments_per_post,
+        )
         if user_info_template is None:
             system_message_content = self.user_info.to_system_message()
         else:
@@ -108,6 +113,7 @@ class SocialAgent(ChatAgent):
             model=model,
             scheduling_strategy='random_model',
             tools=all_tools,
+            message_window_size=message_window_size,
         )
         self.max_iteration = max_iteration
         self.interview_record = interview_record
@@ -185,7 +191,8 @@ class SocialAgent(ChatAgent):
         # now.
         response = await self._aget_model_response(
             openai_messages=openai_messages)
-        content = response.output_messages[0].content
+        content = (response.output_messages[0].content
+                   if response.output_messages else "")
         agent_log.info(
             f"Agent {self.social_agent_id} receive response: {content}")
         return {

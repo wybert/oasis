@@ -1,0 +1,44 @@
+---
+data:
+  db_path: data/group_polarization_196_mimo_gemma.db
+  csv_path: data/twitter_dataset/group_polarization/197_baoshou.csv
+simulation:
+  num_timesteps: 30
+  clock_factor: 60
+  recsys_type: twhin-bert
+  activate_prob: 1.0
+  random_seed: 42
+  message_window_size: 7
+  max_comments_per_post: 10
+  available_actions:
+    - do_nothing
+    - repost
+    - like_post
+    - dislike_post
+    - follow
+    - create_comment
+    - like_comment
+inference:
+  scheduling_strategy: round_robin
+  metrics_path: ./data/experiment_metrics/group_polarization_196_requests.jsonl
+  context_window: 16384
+  backends:
+    - model_type: mimo-v2.6-flash
+      url: https://token-plan-cn.xiaomimimo.com/v1
+      api_key_env: MIMO_API_KEY
+      timeout: 120
+      min_request_interval: 0.6
+      model_config_dict:
+        max_completion_tokens: 1024
+        extra_body:
+          thinking:
+            type: disabled
+    - model_type: gemma4-e2b-uncensored
+      url: http://127.0.0.1:8082/v1
+      timeout: 120
+      model_config_dict:
+        max_tokens: 1024
+        temperature: 0.0
+        extra_body:
+          chat_template_kwargs:
+            enable_thinking: false

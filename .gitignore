@@ -96,3 +96,11 @@ models/
 *.sqlite
 
 tmp
+
+# Local experiment, benchmark and runtime context artifacts
+/context_files/
+/log/
+/data/stress*/
+/data/llama_bench*/
+/data/experiment_metrics/
+/data/test_*.csv

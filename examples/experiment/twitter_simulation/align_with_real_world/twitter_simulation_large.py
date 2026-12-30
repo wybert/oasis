@@ -20,6 +20,7 @@ import logging
 import os
 import random
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -33,7 +34,7 @@ from yaml import safe_load
 scripts_dir = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.append(scripts_dir)
-from utils import create_model_urls
+from utils import create_model_manager, create_model_urls
 
 from oasis.clock.clock import Clock
 from oasis.social_agent.agents_generator import generate_agents
@@ -82,7 +83,11 @@ async def running(
     model_configs: dict[str, Any] | None = None,
     inference_configs: dict[str, Any] | None = None,
     available_actions: list[ActionType] = None,
+    activate_prob: float = 0.1,
+    random_seed: int = 42,
 ) -> None:
+    started_at = time.perf_counter()
+    random.seed(random_seed)
     db_path = DEFAULT_DB_PATH if db_path is None else db_path
     csv_path = DEFAULT_CSV_PATH if csv_path is None else csv_path
     if os.path.exists(db_path):
@@ -107,14 +112,17 @@ async def running(
         following_post_count=3,
     )
     twitter_task = asyncio.create_task(infra.running())
-    model_urls = create_model_urls(inference_configs["server_url"])
-    models = [
-        ModelFactory.create(
-            model_platform=ModelPlatformType.VLLM,
-            model_type=inference_configs["model_type"],
-            url=url,
-        ) for url in model_urls
-    ]
+    if "backends" in inference_configs:
+        models = create_model_manager(inference_configs)
+    else:
+        model_urls = create_model_urls(inference_configs["server_url"])
+        models = [
+            ModelFactory.create(
+                model_platform=ModelPlatformType.VLLM,
+                model_type=inference_configs["model_type"],
+                url=url,
+            ) for url in model_urls
+        ]
     try:
         all_topic_df = pd.read_csv("data/twitter_dataset/all_topics.csv")
         if "False" in csv_path or "True" in csv_path:
@@ -141,6 +149,9 @@ async def running(
                                         recsys_type=recsys_type,
                                         available_actions=available_actions,
                                         twitter=infra)
+    for _, agent in agent_graph.get_agents():
+        agent.user_info.profile["other_info"].setdefault(
+            "active_threshold", [activate_prob] * 24)
     # agent_graph.visualize("initial_social_graph.png")
 
     for timestep in range(1, num_timesteps + 1):
@@ -169,6 +180,8 @@ async def running(
 
     await twitter_channel.write_to_receive_queue((None, None, ActionType.EXIT))
     await twitter_task
+    social_log.info(
+        f"Simulation wall time: {time.perf_counter() - started_at:.3f} seconds")
 
 
 if __name__ == "__main__":

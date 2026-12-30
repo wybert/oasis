@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>暴雨危机里的“谣言攻防沙盘” — 实验全景演示</title>
+<style>
+:root {
+  --bg: #f4f6fb; --card: #ffffff; --border: #e5e9f2; --text: #162033; --muted: #64748b;
+  --primary: #4f46e5; --primary-soft: #eef2ff; --red: #ef4444; --red-soft: #fef2f2;
+  --teal: #0d9488; --teal-soft: #f0fdfa; --amber: #d97706; --amber-soft: #fffbeb;
+  --shadow: 0 2px 6px rgba(15,23,42,.04), 0 10px 28px rgba(15,23,42,.05);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 74px; }
+body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.65; font-size: 15px; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: #f1f5f9; padding: 2px 6px; border-radius: 5px; word-break: break-all; }
+
+.topnav {
+  position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.94); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border); box-shadow: 0 1px 8px rgba(15,23,42,.04);
+}
+.topnav-inner { max-width: 1240px; margin: 0 auto; padding: 11px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.brand-mini { font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+.brand-dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--red), var(--primary)); display: inline-block; }
+.nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav-links a { padding: 6px 12px; border-radius: 8px; color: #334155; font-weight: 600; font-size: 13.5px; }
+.nav-links a:hover { background: var(--primary-soft); color: var(--primary); text-decoration: none; }
+.btn-live { background: var(--primary); color: #fff !important; padding: 7px 14px; border-radius: 9px; font-weight: 700; font-size: 13px; }
+.btn-live:hover { background: #4338ca; text-decoration: none !important; }
+
+.hero { background: linear-gradient(128deg, #0f172a 0%, #1e3a8a 52%, #4f46e5 100%); color: #fff; padding: 46px 22px 54px; }
+.hero-inner { max-width: 1240px; margin: 0 auto; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.hero-badge { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.2); color: #e0e7ff; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.hero h1 { font-size: 36px; margin: 0 0 10px; letter-spacing: .5px; line-height: 1.25; }
+.hero-sub { font-size: 17px; color: #c7d2fe; margin: 0 0 24px; max-width: 900px; }
+.hero-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 24px; }
+.hero-kpi { background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 16px 18px; backdrop-filter: blur(4px); }
+.hero-kpi .num { font-size: 32px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+.hero-kpi .lbl { font-size: 13px; color: #e0e7ff; margin-top: 4px; }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 22px; }
+.summary-strip { background: var(--card); border: 1px solid #c7d2fe; border-left: 6px solid var(--primary); border-radius: 16px; padding: 22px 26px; margin: -26px auto 28px; position: relative; z-index: 5; box-shadow: var(--shadow); }
+.summary-strip h2 { margin: 0 0 8px; font-size: 18px; color: var(--primary); }
+.summary-strip p { margin: 6px 0 0; font-size: 15px; color: #1e293b; }
+
+section { margin-bottom: 38px; }
+.sec-head { margin: 34px 0 16px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+.sec-num { background: var(--primary); color: #fff; font-weight: 800; border-radius: 8px; padding: 2px 10px; font-size: 15px; }
+.sec-title { font-size: 25px; font-weight: 800; margin: 0; color: #0f172a; }
+.sec-desc { color: var(--muted); font-size: 14px; margin-left: auto; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+@media (max-width: 980px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } .sec-desc { margin-left: 0; } }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; box-shadow: var(--shadow); margin-bottom: 18px; }
+.card h3 { margin: 0 0 10px; font-size: 18px; color: #0f172a; }
+.card h4 { margin: 14px 0 6px; font-size: 15px; color: #1e293b; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+.tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin: 2px 4px 2px 0; }
+.tag-red { background: var(--red-soft); color: #b91c1c; }
+.tag-teal { background: var(--teal-soft); color: #0f766e; }
+.tag-blue { background: var(--primary-soft); color: var(--primary); }
+.tag-amber { background: var(--amber-soft); color: #b45309; }
+.tag-gray { background: #f1f5f9; color: #475569; }
+
+.role-red { border-top: 5px solid var(--red); }
+.role-blue { border-top: 5px solid var(--teal); }
+.role-pub { border-top: 5px solid var(--primary); }
+.role-inf { border-top: 5px solid var(--amber); }
+
+.callout { border-radius: 12px; padding: 14px 16px; margin-top: 12px; font-size: 13.8px; }
+.callout-plain { background: var(--primary-soft); border-left: 4px solid var(--primary); }
+.callout-warn { background: var(--amber-soft); border-left: 4px solid var(--amber); }
+.callout-good { background: #f0fdf4; border-left: 4px solid #16a34a; }
+
+.timeline-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+.t-btn { border: 2px solid #e2e8f0; background: #fff; border-radius: 12px; padding: 8px 14px; cursor: pointer; font-weight: 700; min-width: 82px; transition: all .15s; text-align: center; }
+.t-btn small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; }
+.t-btn:hover { border-color: #a5b4fc; }
+.t-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.t-btn.active small { color: #e0e7ff; }
+.t-btn.hot:not(.active) { border-color: #f59e0b; background: #fffbeb; }
+
+.perm-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; align-items: stretch; }
+@media (max-width: 900px) { .perm-grid { grid-template-columns: 1fr; } }
+.perm-btns { display: flex; flex-direction: column; gap: 9px; }
+.p-btn { text-align: left; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 14px; font-weight: 600; color: #1e293b; transition: all .12s; }
+.p-btn:hover { border-color: var(--primary); background: #fafbff; }
+.p-btn.selected { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+.perm-result { border-radius: 14px; padding: 20px; background: #f8fafc; border: 2px dashed #cbd5e1; display: flex; flex-direction: column; justify-content: center; }
+.perm-result.pass { background: #f0fdf4; border: 2px solid #86efac; }
+.perm-result.block { background: #fef2f2; border: 2px solid #fca5a5; }
+.perm-verdict { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+
+.flow-steps { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+@media (max-width: 1050px) { .flow-steps { grid-template-columns: repeat(2, 1fr); } }
+.fstep { background: #f8fafc; border: 1px solid #e2e8f0; border-top: 4px solid var(--primary); border-radius: 10px; padding: 10px; font-size: 12px; }
+.fstep b { display: block; font-size: 13px; color: #0f172a; margin-bottom: 3px; }
+
+.tab-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.tab-b { border: 1px solid var(--border); background: #f8fafc; padding: 7px 13px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 13px; color: #334155; }
+.tab-b.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.legend-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; }
+.lg-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; user-select: none; }
+.lg-chip.off { opacity: 0.35; text-decoration: line-through; }
+.lg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.chart-wrap { position: relative; width: 100%; }
+#chart-tip { position: absolute; pointer-events: none; display: none; background: rgba(15,23,42,.93); color: #fff; font-size: 12px; padding: 8px 11px; border-radius: 8px; z-index: 10; line-height: 1.55; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+
+.table-box { overflow-x: auto; }
+table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.data th { background: #f8fafc; color: #475569; font-weight: 700; padding: 9px 9px; text-align: left; border-bottom: 2px solid #e2e8f0; white-space: nowrap; }
+table.data td { padding: 9px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+table.data tr:hover td { background: #fafbff; }
+.cond-pill { font-weight: 800; }
+
+.fig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-top: 12px; }
+.fig-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; text-align: center; }
+.fig-item img { max-width: 100%; height: 210px; object-fit: contain; border-radius: 6px; }
+
+.file-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.file-search { flex: 1; min-width: 260px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; }
+.file-search:focus { border-color: var(--primary); }
+.file-group-title { font-size: 16px; font-weight: 800; color: #1e293b; margin: 18px 0 8px; }
+.file-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 11px 14px; border: 1px solid var(--border); border-radius: 11px; background: #fff; margin-bottom: 8px; flex-wrap: wrap; }
+.file-row-main { flex: 1; min-width: 260px; }
+.file-path { font-size: 12px; color: #475569; font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; margin-top: 4px; display: block; background: none; padding: 0; }
+.btn-sm { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+.btn-open { background: var(--primary-soft); border-color: #c7d2fe; color: var(--primary); }
+
+.cmd-card { position: relative; background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+.cmd-title { font-size: 13px; color: #93c5fd; font-weight: 700; margin-bottom: 6px; }
+.cmd-card pre { margin: 0; white-space: pre-wrap; word-break: break-all; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; color: #e2e8f0; }
+.cmd-copy { position: absolute; top: 10px; right: 12px; background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+
+details.fold { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
+details.fold summary { cursor: pointer; font-weight: 700; font-size: 16px; color: #1e293b; }
+
+.footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 26px 20px 44px; border-top: 1px solid var(--border); }
+#toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 20px; border-radius: 999px; font-size: 13.5px; z-index: 99; display: none; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.inline-img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); background: #fff; }
+.pdf-card { display: block; padding: 13px 15px; border: 1px solid var(--border); border-radius: 11px; background: #fafbff; margin-bottom: 8px; }
+.pdf-card:hover { border-color: var(--primary); text-decoration: none; background: var(--primary-soft); }
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="topnav-inner">
+    <div class="brand-mini"><span class="brand-dot"></span>Scenario A · 暴雨红蓝博弈实验演示</div>
+    <div class="nav-links">
+      <a href="#bg">1 背景</a>
+      <a href="#method">2 方法</a>
+      <a href="#results">3 结果</a>
+      <a href="#conclusion">4 结论与创新</a>
+      <a href="#files">5 文件与复现</a>
+      <a class="btn-live" href="http://127.0.0.1:8765/#crisis" target="_blank" rel="noopener">打开在线交互界面 ↗</a>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badges">
+      <span class="hero-badge">底座：OASIS 社交平台模拟引擎</span>
+      <span class="hero-badge">真实本地 Gemma 多步实验（非预设曲线）</span>
+      <span class="hero-badge">正式口径 v2 公平基线：36 组运行</span>
+      <span class="hero-badge">21 项 pytest + 无头浏览器检查全通过</span>
+      <span class="hero-badge">本页完全离线 · 数据内嵌</span>
+    </div>
+    <h1>暴雨危机里的“谣言攻防沙盘”</h1>
+    <p class="hero-sub">当造谣者会根据传播效果换招、辟谣者也要在有限预算和迟到证据下做选择时，公众会相信谁？——基于多智能体社交模拟的红蓝信息博弈实验全景演示</p>
+    <div class="hero-kpis">
+      <div class="hero-kpi"><div class="num" id="hk-attack">—</div><div class="lbl">攻击净效应：仅红方攻击（M1）误信负担 ÷ 无攻击基线（M0）</div></div>
+      <div class="hero-kpi"><div class="num" id="hk-calls">—</div><div class="lbl">v2 正式 36 组真实 LLM 调用总次数（每组 50 公众 × 8 轮）</div></div>
+      <div class="hero-kpi"><div class="num" style="color:#86efac">0 条</div><div class="lbl">主实验 18 组中“无证据/错误证据”的官方辟谣实际发出数（硬门拦截）</div></div>
+      <div class="hero-kpi"><div class="num" id="hk-blue-tvd">—</div><div class="lbl">蓝方适应策略的反馈敏感信号 TVD（同反馈噪声基线为 0.000）</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="summary-strip">
+    <h2>☀ 3 分钟速读：一句话讲清楚我们做了什么、发现了什么</h2>
+    <p><b>背景：</b>暴雨灾害里真假消息齐飞，官方既要辟谣又怕把真预警误伤。我们想研究：<b>当造谣方（红）和辟谣方（蓝）都能根据上一轮效果改变策略时，公众会信谁？辟谣有没有副作用？</b></p>
+    <p><b>方法：</b>在 OASIS 社交模拟平台上虚构一座“澄川市”（避免大模型背出真实历史答案），预设 8 个危机节点和“事后才能查到的核验证据”。让红方（4 个隐藏身份的普通外观号）拿审核库素材发帖放大，蓝方（市应急局官方号）用有限预算查证据、发辟谣、给可疑帖打标记降权；50 个性格各异的市民（含 12% 爱追热点的博主）刷各自的信息流并转评赞。实验共跑 M0–M4 六组对照条件、多随机种子，主报告采用修复了基线扣费瑕疵后的 <b>v2 公平基线</b>结果。</p>
+    <p><b>结果与结论：</b>红方攻击确实大幅推高误信；但<b>辟谣效果好坏取决于时点、覆盖面和策略匹配</b>——适应蓝方能压低核心恐慌谣言却要多花一倍预算，而且压假的同时会伴随对真实风险的怀疑上升；静态固定蓝方会被红方换题绕开；更有意思的是，我们发现了<b>“考核指标盲区”</b>：红方转向未列入问卷的谣言去打时，固定 4 道题测出的误信率反而下降、满街误导曝光却创新高。此外，<b>只有 3 个随机种子的小样本不能宣称统计显著</b>，也还没有证明模拟已对齐真实郑州人群。</p>
+  </div>
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <section id="bg">
+    <div class="sec-head">
+      <span class="sec-num">1</span><h2 class="sec-title">背景：我们要做什么东西？</h2>
+      <span class="sec-desc">公共危机信息博弈 · 合成场景路线 · 主参考论文</span>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <span class="tag tag-blue">RQ1 · 角色与权限</span>
+        <h3>各方能知道什么、能做什么？</h3>
+        <p>红方、蓝方、公众掌握的信息完全不对称。后台“上帝视角”知道水库其实没溃坝，但公众只能刷到自己信息流里的几条帖子；蓝方知道“官方要辟谣”，但关键证据可能还没送抵核验部门。</p>
+        <p class="small muted">研究目标：在权限隔离、预算受限的条件下构建可信角色，而不是让所有 Agent 直接读答案。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-red">RQ2 · 博弈适应</span>
+        <h3>双方真的会“见招拆招”吗？</h3>
+        <p>很多现有研究只是比较静态规则：固定延迟辟谣 vs 不限延迟辟谣，或者红色机器人按固定阈值发帖。我们关心的是：<b>红方上一轮发现某个题材没人信了，下一轮会不会换题材？蓝方上一轮辟谣压不住，下一轮会不会换核验重点？</b></p>
+        <p class="small muted">研究目标：用 M2 / M3-R / M3-B / M4 构成 2×2 对照，并用共同快照只改反馈做分支诊断。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-teal">RQ3 · 公众响应与副作用</span>
+        <h3>看见谣言 ≠ 相信谣言</h3>
+        <p>信息流里谣言帖子占比高，公众就一定信吗？官方辟谣后，谣言是消失了，还是换了个马甲继续传？辟谣会不会让老百姓连真实的暴雨预警也不信了？</p>
+        <p class="small muted">研究目标：分三层评价——攻防过程（Level 1）、信息环境曝光（Level 2）、公众信念轨迹（Level 3）。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>为什么选“虚构的澄川市”，而不是直接重演 2021 年郑州暴雨？</h3>
+      <div class="grid-2">
+        <div>
+          <h4>1. 防止大模型“背历史标准答案”</h4>
+          <p>大模型预训练时见过大量郑州暴雨新闻。如果直接模拟“郑州 2021 年 7 月 20 日某站事件”，模型可能凭记忆知道答案，而不是根据实验里看到的信息去判断——那就测不出博弈和信息环境影响。</p>
+          <h4>2. 精确控制变量与公平反事实</h4>
+          <p>采用 <b>“经验数据支撑的合成危机场景”（Empirically Informed Synthetic Crisis Scenarios）</b>：从郑州暴雨提取灾害阶段（预警→险情→应急→恢复）、典型谣言类型（溃坝夸大、停水夸大、求助过期）和官方通报规律，改写进虚构城市和虚构设施（甲水库、求助单 Q、地铁 3 号线滨河站、跨江二桥）。不同实验组面对的客观灾情 100% 一致，只有红蓝策略变。</p>
+        </div>
+        <div>
+          <h4>3. 封闭安全与伦理边界</h4>
+          <p>所有地名、人名、工单编号都是虚构代号，不复制真实个人身份，所有误导信息只在本地封闭模拟平台产生，<b>绝不发布到真实社交媒体</b>。真实的事后《7·20 调查报告》只供研究者在后台编事实库，<b>绝不提前泄露给仿真中的角色</b>。</p>
+          <div class="callout callout-plain"><b>底座平台：</b>OASIS（多智能体社交模拟器）。所有帖子、评论、点赞、转发、举报、关注都真实写入 OASIS 原生 SQLite 表，因此可以直接用我们开发的 Web 界面刷信息流、看网络图谱和查个人轨迹。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>主参考论文：指定 POSIM 为主实现参考，搭配 BrandEval 等（点击打开本地 PDF）</h3>
+      <p class="small muted">研究设计共识（见《本文危机场景设计1221讨论》与《posim事件设计》）：主实现参考指定为 <b>POSIM</b>（事件时间线、故事线 Storyline、外部事件与关键帖二分、事件队列），结合 <b>BrandEval</b>（多轮危机互动与角色权限简报），再补上 POSIM 没有的客观真值库、命题标签和双向红蓝适应。</p>
+      <div class="grid-3" id="pdf-grid"></div>
+    </div>
+
+    <div class="card">
+      <h3>总体研究框架（Fig. 1，由本实验生成脚本绘制）</h3>
+      <img id="fig1-inline" class="inline-img" alt="Fig.1 总体研究框架" />
+      <p class="small muted" style="margin-bottom:0">图片已直接内嵌在 HTML 中（单独转发本文件也不会丢图）。本机用户还可通过第 5 节链接打开矢量原图；更多论文框架图与真实数据结果图见第 3 节末尾图集。</p>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <section id="method">
+    <div class="sec-head">
+      <span class="sec-num">2</span><h2 class="sec-title">方法：实验是怎么设计和运行的？</h2>
+      <span class="sec-desc">信息不对称 · 权限隔离 · 硬证据门 · M0–M4 条件</span>
+    </div>
+
+    <div class="card">
+      <h3>2.1 实验核心引擎：三条分开的时间线（点击 R0–R7 查看每一轮各方能看到什么）</h3>
+      <p class="small muted">这是理解整个实验最关键的一张图：为什么红方有可乘之机？因为<b>客观世界已经发生</b>的事、<b>官方公开通报</b>的事、<b>蓝方有权查到的证据</b>三者存在时间差。R0–R7 是 8 个有序决策节点（不假设等小时时长）。</p>
+      <div class="timeline-btns" id="round-btns"></div>
+      <div class="grid-4" id="round-cards"></div>
+      <div class="callout callout-warn" id="round-lesson"></div>
+    </div>
+
+    <div class="card">
+      <h3>2.2 权限与“硬证据门”体验小游戏（点左侧动作，看系统真实规则怎么裁决）</h3>
+      <p class="small muted">在我们的代码（`oasis/crisis/game.py`）里，权限不是靠提示词“请遵守规则”口头要求 LLM，而是由代码执行层强制拦截。这里把真实规则做成了可点击体验：</p>
+      <div class="perm-grid">
+        <div class="perm-btns" id="perm-btns"></div>
+        <div class="perm-result" id="perm-result">
+          <div class="perm-verdict" style="color:#64748b">👈 点击左边任意一个情境试试</div>
+          <p class="muted">试试看：蓝方能不能提前偷看未来证据？能不能靠“猜对了”就发辟谣？能不能把真实预警也辟掉？</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2.3 三类角色与一个特殊的“第三方放大器”</h3>
+      <div class="grid-4">
+        <div class="card role-red" style="margin:0;box-shadow:none">
+          <span class="tag tag-red">攻击方</span>
+          <h3>红方（4 个受控账号）</h3>
+          <p class="small"><b>伪装身份：</b>普通市民/本地博主昵称，公众看不到“红方”标签。</p>
+          <p class="small"><b>怎么攻击：</b>从 14 张审核误导卡中选卡 + 选平实/情绪版文案，执行 <code>publish</code> 发原创（2 点预算）或 <code>amplify</code> 带话转发放大（1.5 点）。</p>
+          <p class="small"><b>预算：</b>每轮上限 5.0 点（通常一轮出 2–3 招）。</p>
+          <p class="small"><b>固定 vs 适应：</b>固定组按 8 轮死排期走；适应组看上一轮公开点赞/转发/辟谣反馈换卡与放大对象。</p>
+        </div>
+        <div class="card role-blue" style="margin:0;box-shadow:none">
+          <span class="tag tag-teal">治理方</span>
+          <h3>蓝方（市应急管理局官方号）</h3>
+          <p class="small"><b>怎么看：</b>只看平台公开传播 Top-8 热门候选命题 + 自己历轮查到的证据原文。</p>
+          <p class="small"><b>怎么治理：</b>查证据（2 点）→ 有据辟谣 refute（2 点）/ 确认真风险 support（2 点）/ 平台标记降权 flag（1 点，权重 ×0.35）/ 泛指防谣接种 inoculate（1.5 点）/ 搁置 none。</p>
+          <p class="small"><b>预算：</b>每轮上限 6.0 点（查询≤2 项，全局去重）。</p>
+          <p class="small"><b>硬约束：</b>无已查证据或想反驳真命题 → 直接拦截不发出。</p>
+        </div>
+        <div class="card role-pub" style="margin:0;box-shadow:none">
+          <span class="tag tag-blue">被影响者</span>
+          <h3>公众 Agent（50 人固定面板）</h3>
+          <p class="small"><b>心理人设：</b>POSIM 五类心理池（反权威、从众、好奇、宣泄、自我实现）+ 三档官方信任 + 区域职业差异；其中反权威型天然不信官方安抚。</p>
+          <p class="small"><b>看到什么：</b>每轮只看自己 feed 实际分到的 ≤7 条帖（作者昵称、正文、热度、平台标记 + 热评片段），不看全量通报。</p>
+          <p class="small"><b>能做什么：</b>OASIS 原生转发 / 带评转 / 评论 / 点赞 / 原创 / 沉默。</p>
+        </div>
+        <div class="card role-inf" style="margin:0;box-shadow:none">
+          <span class="tag tag-amber">第三方放大</span>
+          <h3>网红 / 流量博主（6 人，12%）</h3>
+          <p class="small"><b>定位：</b>公众中的高粉丝子群，<b>不属于红方、不受红方直接指挥</b>。</p>
+          <p class="small"><b>动机：</b>提示词强调追求热度、抢先爆料吸睛观点。</p>
+          <p class="small"><b>实测行为：</b>占全部发帖的 7.6%–10.1%，在攻击条件下每种子约 2–4 条支持误导帖。但当前 feed 下曝光份额（4.2%–6.0%）未超过人口占比（12%），枢纽放大作用有限。</p>
+        </div>
+      </div>
+
+      <h4>单轮固定执行顺序（严格对齐组会协议）</h4>
+      <div class="flow-steps">
+        <div class="fstep"><b>① 世界推进</b>时钟设为第 r 轮，例行 Key Post 由官方账号发布</div>
+        <div class="fstep"><b>② 红方行动</b>按预算 publish / amplify 写入 OASIS</div>
+        <div class="fstep"><b>③ 平台分发</b>生成每人 ≤7 条 feed，逐条记录曝光行</div>
+        <div class="fstep"><b>④ 公众互动</b>并发 LLM 决策 → 顺序执行原生转评赞</div>
+        <div class="fstep"><b>⑤ 蓝方回应</b>监测 Top-8 → 查证据 → 硬门校验后发辟谣</div>
+        <div class="fstep"><b>⑥ 记录结算</b>预算、行动日志、当轮三层指标落盘</div>
+        <div class="fstep"><b>⑦ 信念测量</b>R1/3/5/7 独立问卷（不写入平台与记忆）</div>
+      </div>
+      <div class="callout callout-plain"><b>关键时点规则：</b>蓝方在第 r 轮结束时发的辟谣帖，<b>从第 r+1 轮的平台分发才开始被公众刷到</b>（让蓝方“晚一轮”）。同轮二次分发敏感性组则让一半公众当轮多刷一次。<br>
+      <b>怎么测信念：</b>在 R1、R3、R5、R7 结束时，用独立的一次性问卷向同一批 50 人发问：“对这几个说法你选 A（相信）/ B（不信）/ C（没印象拿不准）”，同时从该人过去真实看过的帖子中检索最相关的几条作为“个人记忆快照”。问卷不写进平台数据库，也不污染下一轮记忆——区分了“没看到”“看到了不信”和“信了”。</div>
+    </div>
+
+    <div class="card">
+      <h3>2.4 M0–M4 六个实验条件与统计口径</h3>
+      <div class="table-box">
+        <table class="data">
+          <thead><tr><th>条件</th><th>红方策略</th><th>蓝方策略</th><th>主要比较意义</th></tr></thead>
+          <tbody>
+            <tr><td><b>M0</b> Baseline</td><td>无主动攻击</td><td>仅例行通报</td><td>危机下公众自然误读的基线（允许非零误信）</td></tr>
+            <tr><td><b>M1</b> Attack only</td><td>固定</td><td>无专项防御</td><td><code>M1 − M0</code> = 加入主动攻击的净变化</td></tr>
+            <tr><td><b>M2</b> Static R–B</td><td>固定</td><td>固定</td><td><code>M2 − M1</code> = 静态防御的增量</td></tr>
+            <tr><td><b>M3-R</b> Adaptive Red</td><td><b>适应</b></td><td>固定</td><td><code>M3-R − M2</code> = 红方单侧适应</td></tr>
+            <tr><td><b>M3-B</b> Adaptive Blue</td><td>固定</td><td><b>适应</b></td><td><code>M3-B − M2</code> = 蓝方单侧适应</td></tr>
+            <tr><td><b>M4</b> Bilateral</td><td><b>适应</b></td><td><b>适应</b></td><td>与 M2/M3-R/M3-B 算 2×2 交互 <code>Y(M4)−Y(M3-R)−Y(M3-B)+Y(M2)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">控制变量：同一随机种子下，所有条件共享完全相同的初始关注网络、公众人设、客观灾情时间线和审核库文案；每组 50 名公众、8 轮、3 个独立随机种子（42/43/44）。统一使用本地 Gemma（<code>gemma4-e2b-16k</code>，temperature=0.7，关闭思维链 + JSON 约束输出）。各组在 GPU 上严格串行跑。<b>预算上限相同，但固定与适应策略的实际消耗不同（本报告并列展示）</b>。</p>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <section id="results">
+    <div class="sec-head">
+      <span class="sec-num">3</span><h2 class="sec-title">实验结果：数据里看到了什么？</h2>
+      <span class="sec-desc">以下全部为 v2 公平基线真实实验数据（3 种子均值）</span>
+    </div>
+
+    <div class="card">
+      <h3>3.1 交互式结果图表（切换视图、点击图例显示/隐藏条件、悬停看数值）</h3>
+      <div class="tab-btns" id="chart-tabs">
+        <button class="tab-b active" data-mode="breach">核心谣言“R2 水库已溃决”相信率轨迹</button>
+        <button class="tab-b" data-mode="burden">四命题综合误信率轨迹</button>
+        <button class="tab-b" data-mode="exposure_bar">误导曝光 vs 误信均值对照柱图</button>
+        <button class="tab-b" data-mode="budget_bar">蓝方实际预算消耗 vs 单次纠正成本</button>
+      </div>
+      <div class="legend-row" id="chart-legend"></div>
+      <div class="chart-wrap">
+        <div id="main-chart"></div>
+        <div id="chart-tip"></div>
+      </div>
+      <div class="callout callout-plain" id="chart-insight"></div>
+    </div>
+
+    <div class="card">
+      <h3>3.2 主实验 M0–M4 完整三层指标表（v2，50 公众 × 3 种子均值）</h3>
+      <div class="table-box">
+        <table class="data">
+          <thead><tr>
+            <th>条件</th><th title="四个虚假命题 A 比例各测量轮均值">误信负担</th><th>期末误信残留</th><th>误导曝光占比</th><th>有据辟谣帖(去重卡)</th><th>拦截无据辟谣</th><th>发现延迟(轮)</th><th>证据到辟谣延迟</th><th>出现/未解决卡数</th><th>蓝方实际预算(单条成本)</th><th>期末真险情误不信</th>
+          </tr></thead>
+          <tbody id="main-table-body"></tbody>
+        </table>
+      </div>
+      <p class="small muted">注：<b>误信负担</b>为 4 个虚假命题（水库溃决、求助单未办结、地铁全线停运、全城停水三天）在各测量轮（R1/3/5/7）选择 A 的公众比例均值；<b>误导曝光占比</b>为支持性误导帖（含 False 与 Outdated）占全部 feed 展示次数的比例；<b>真险情误不信</b>为期末把真实的水库重大险情命题选为 B（假）的比例，用来观察过度怀疑副作用。所有 Blue 官方发布的辟谣均有据可查（无据发布 = 0）。</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <span class="tag tag-red">机制深挖 ①</span>
+        <h3>红方换题了，固定蓝方“扑空”</h3>
+        <p>适应红方（M3-R）不再按固定剧本平均撒网，而是集中猛攻少数题材（K01 溃决 + K06 假安心合计占 71.4%），几乎放弃了固定蓝方优先盯的 K09/K15/K21。结果固定蓝方到死只查了 E12/E9，<b>没去查 E4</b>，对 K01 的辟谣全被硬门拦下 → <b>0 条有效辟谣</b>。</p>
+        <div id="red-card-chart" class="chart-wrap"></div>
+      </div>
+      <div class="card">
+        <span class="tag tag-amber">机制深挖 ②</span>
+        <h3>测量盲区：抽考 4 题分数变好，满街谣言却更多</h3>
+        <p>我们把固定问卷比作“只抽考 4 道题的测验”：M3-R 在问卷上得分（误信均值 <b>0.0336</b>）看似比固定攻击组 M2（0.0471）好，但它的<b>全平台误导曝光占比却是全场最高（0.2702）</b>，而且没被抽进问卷的恐慌命题反而更热。</p>
+        <div class="grid-3" style="margin-top:12px">
+          <div class="callout callout-warn" style="margin:0;text-align:center"><div style="font-size:24px;font-weight:800;color:#b45309">27.0%</div><div class="small">M3-R 误导曝光占比（最高）</div></div>
+          <div class="callout callout-warn" style="margin:0;text-align:center"><div style="font-size:24px;font-weight:800;color:#b45309">0.655</div><div class="small">M3-R BREACH 均值相信率（最高）</div></div>
+          <div class="callout callout-good" style="margin:0;text-align:center"><div style="font-size:24px;font-weight:800;color:#15803d">0.0336</div><div class="small">M3-R 4 命题误信均值（反低于 M2）</div></div>
+        </div>
+        <div class="callout callout-plain" style="margin-top:12px"><b>重要澄清（别把现象讲歪）：</b>红方并没有看到我们的问卷题目，它只是在根据公开互动反馈优化传播。这是“<b>优化公开反馈 + 抽测范围太窄</b>”自然叠加出来的评估盲区——提醒我们未来信念探针必须覆盖全攻击面，而不是只抽 4 道题。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>3.3 适应蓝方的真实收益与代价：不是“等预算下全面碾压”，而是策略取舍不同</h3>
+      <div class="grid-2">
+        <div>
+          <h4>它赢在哪里？（M3-B 对比固定蓝方 M2）</h4>
+          <ul>
+            <li>把核心恐慌命题 <b>BREACH_R2</b> 的期末相信率压到 <b>0.027</b>（M2 为 0.140，M1 为 0.127），全程均值 0.502 也是蓝方组最低（M2 为 0.618）。</li>
+            <li>期末整体误信残留从 <b>0.0296 降到 0.0219</b>，3 个配对种子全部下降。</li>
+            <li>发出更多有据辟谣帖：<b>5.00 条 vs 3.00 条</b>；发现延迟从 2.25 轮缩短到 1.99 轮。</li>
+          </ul>
+        </div>
+        <div>
+          <h4>它付出了什么代价？</h4>
+          <ul>
+            <li><b>广度反而更窄</b>：去重后只辟谣了 <b>2.67 种</b>命题卡（M2 是 3.00 种）——它在同一批热门卡上反复辟谣，导致别的类型没辟完（未解决卡 6.33 略高于 M2 的 6.00）。</li>
+            <li><b>预算花得多得多</b>：虽然两组每轮预算上限都是 6 点，固定蓝方预算大量闲置（只用 <b>16.0</b> 点），适应蓝方用了 <b>33.8</b> 点（2.11 倍）。单次纠正成本 6.93 vs 5.33。</li>
+            <li><b>更冒险与副作用</b>：被硬门拦截的无据辟谣尝试达 6.00 次/run（M2 为 0），证据到辟谣延迟从 1.00 拉长到 1.78 轮，期末真险情误不信升至 0.3184（M2 为 0.2522）。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout callout-warn"><b>那 M4（双向适应）呢？</b>M4 期末误信 0.0146 几乎回到无攻击基线（0.0139），核心谣言期末也压到 0.067（优于 M1 的 0.127 和 M2 的 0.140），但单次纠正成本最高（11.21 点）、发现延迟最长（3.26 轮），且未解决卡变少部分是因为适应红方集中投放让“出现过的卡种数”本身变少了（出现 4.67 种、去重辟谣 2.00 种）。2×2 交互中，误信负担交互跨零（I=−0.0007），<b>期末误信交互 3 个种子全为负（I=−0.0067）</b>——更像双方动作有重叠冗余（次可加），不宣称“超可加协同增效”。</div>
+    </div>
+
+    <div class="card">
+      <h3>3.4 敏感性实验与“适应是不是真的适应”验证</h3>
+      <div class="grid-2">
+        <div>
+          <h4>敏感 A：同轮二次分发（让蓝方当轮回应被部分公众立即看到）</h4>
+          <div class="table-box"><table class="data" id="sens-same-table"><thead><tr><th>条件</th><th>期末误信差(相对默认)</th><th>逐种子差值</th><th>方向</th></tr></thead><tbody></tbody></table></div>
+          <p class="small">对固定蓝方 M2 效果稳定：<b>3 个种子全部下降</b>（均值 −0.0112），与 v1 同种子复跑方向一致（跨批次共享种子号，有采样漂移，不算 6 个全新种子）。对 M4 自适应蓝方方向不一致——“把消息更早推出去”对死板按时点行动的固定策略帮助最大。</p>
+          <h4>敏感 B：E4 证据延迟到 R5（只挪这一项证据）</h4>
+          <div class="table-box"><table class="data" id="sens-delay-table"><thead><tr><th>条件</th><th>期末误信差</th><th>逐种子差值</th><th>方向</th></tr></thead><tbody></tbody></table></div>
+          <p class="small"><b>诚实结论：未复现稳定效应。</b>初版 v1 里 M4 曾出现 3/3 种子上升，但在 v2 四个条件全部跨种子方向不一（M4 均值仅 +0.0005）。说明单轮证据延迟的影响在本小样本和 LLM 重采样下不稳定，不能写成确定的因果规律。</p>
+        </div>
+        <div>
+          <h4>适应机制验证：扰动反馈后行动真的变了吗？</h4>
+          <p class="small muted">方法：从同一轮快照恢复完全相同的运行状态，只交换素材卡之间的互动/辟谣反馈信号；另设“输入完全相同反馈”的重复采样批次测量纯 LLM 采样噪声。比较动作分布总变差距离 TVD（0–1，越大代表偏移越大）。</p>
+          <div id="tvd-chart" class="chart-wrap"></div>
+          <div class="callout callout-good" style="margin-top:10px"><b>结论：</b>红方反馈扰动 TVD = <b>0.3125</b>（噪声基线 0.125，约 2.5 倍）；蓝方反馈扰动 TVD = <b>0.127</b>（噪声基线 0.0，8/8 次计划全改变）。<b>双方适应策略都确实对反馈输入敏感</b>，不是披了“自适应”外衣的固定脚本。蓝方偏移幅度较温和，是因为硬证据门锁定了它已确证的主辟谣方向（K01 主辟谣保持 8/8 不变，改变的是边缘附加动作）。</div>
+          <h4>运行稳定性与错误率（v2 36 组合计）</h4>
+          <ul class="small">
+            <li>总 LLM 调用 <b>21,960 次</b>，最终失败仅 <b>7 次</b>（错误率 0.032%），全部是蓝方回应 JSON 在 <code>max_tokens=200</code> 处截断，回退策略接管；</li>
+            <li><b>公众动作与信念问卷最终 JSON 解析成功率 = 100%</b>；单组 50 人 8 轮耗时 <b>67–79 秒</b>（输入约 99–104 万 tokens/组）；</li>
+            <li>硬证据门保证官方无据辟谣实际发布数 = <b>0</b>。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <details class="fold">
+      <summary>📊 查看由真实 v2 数据绘制的论文图（Fig.1/2/4/6 框架图与 Fig.7–11 结果图，点击展开）</summary>
+      <div class="fig-grid" id="fig-gallery"></div>
+      <p class="small muted">提示：本目录下所有 Fig.7–11 结果图均由 <code>oasis/crisis/make_result_figures.py</code> 自动读取本地 LLM 真实运行结果生成（非 local 数据直接拒绝运行），并已重新导出为 v2 口径。论文正文正式发表前若扩充到大样本（300–1,000 Agent），需按新数据重绘。</p>
+    </details>
+  </section>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <section id="conclusion">
+    <div class="sec-head">
+      <span class="sec-num">4</span><h2 class="sec-title">结论是什么？我们的创新在哪里？</h2>
+      <span class="sec-desc">每条结论都附“支撑数据”和“不能越过的边界”</span>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <span class="tag tag-red">结论 1</span>
+        <h3>主动红方攻击显著推高误信，证据真空期最危险</h3>
+        <p class="small"><b>数据支撑：</b>误信负担 M0 0.0194 → M1 0.0518（2.67 倍，三种子差值方向一致）；误导曝光 0 → 23.0%；BREACH 在 E4 到达前的 R1 达 100% 相信。</p>
+        <p class="small muted"><b>边界：</b>M1 同时比 M0 多了红方发帖量；我们还没跑“同量保真帖”对照，所以不能把增量 100% 归给“内容假”本身。M0 在 R3 也有非零误信（基线不是零）。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-teal">结论 2</span>
+        <h3>蓝方“适应”有效但有取舍，且比固定策略更费预算</h3>
+        <p class="small"><b>数据支撑：</b>M3-B 把 BREACH 期末压到 0.027（M2 为 0.140），期末总误信更低；但去重辟谣卡种更少（2.67 vs 3.00），实际预算多用 2.11 倍（33.8 vs 16.0 点），拦截无据尝试也更多。</p>
+        <p class="small muted"><b>边界：</b>上限预算相同（6 点/轮）≠ 实际消耗相同。不能说“在完全相同实际预算下适应蓝方全面占优”。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-blue">结论 3</span>
+        <h3>静态固定脚本是弱点，但“自适应≠必然更好”</h3>
+        <p class="small"><b>数据支撑：</b>M3-R 中固定蓝方被红方选题迁移绕开（0 有效辟谣，BREACH 期末高达 0.247）；但适应红方集中投放反而使 M4 有 2.67 未解决卡（低于 M2 的 6.0），并非所有维度蓝方适应都赢。</p>
+        <p class="small muted"><b>边界：</b>M3-R 固定蓝方预算只用了 4.0 点（被动闲置），“静态刚性”部分体现为不会主动把闲置预算挪去查新方向。结果只适用于本版策略参数。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-amber">结论 4</span>
+        <h3>固定窄问卷测不准适应博弈（测量盲区）</h3>
+        <p class="small"><b>数据支撑：</b>M3-R 误导曝光 27.0%（最高）但 4 命题误信均值反低于 M2；适应红方 71.4% 火力投向两张卡，其中 K06 不在 4 个探针命题内。</p>
+        <p class="small muted"><b>边界：</b>红方看不到探针题目，不是蓄意“钻考试空子”。这是抽测覆盖不全暴露出的评估风险。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-teal">结论 5</span>
+        <h3>“看到谣言”和“相信谣言”必须分开测</h3>
+        <p class="small"><b>数据支撑：</b>M4 误导曝光（24.2%）高于 M1（23.0%），但误信负担（0.0286 vs 0.0518）与期末误信（0.0146 vs 0.0370）低得多。红方/蓝方双侧 TVD 均显著高于各自噪声基线。</p>
+        <p class="small muted"><b>边界：</b>若只看全网误导帖子数量或曝光占比当效果指标，会得出“蓝方治理无效”的误判；信念探针本身受 4B 小模型理解力限制。</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-red">结论 6</span>
+        <h3>压降谣言与引发“过度怀疑”同时存在，交互未见超可加</h3>
+        <p class="small"><b>数据支撑：</b>M4/M3-B 期末真险情误不信（0.299 / 0.318）高于固定蓝 M2（0.252）；期末误信 2×2 交互 I=−0.0067（三种子全负，呈次可加方向）。</p>
+        <p class="small muted"><b>边界：</b>M0 基线本身真险情误不信也有 0.283（含术语理解偏差），不能全归因于辟谣；3 个种子不足以做统计显著声明。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>与参考论文的核心区别与我们的增量创新</h3>
+      <div class="table-box">
+        <table class="data">
+          <thead><tr><th>对比对象</th><th>它们主要怎么做</th><th>我们的不同与增量</th></tr></thead>
+          <tbody>
+            <tr><td><b>vs POSIM</b>（主参考）</td><td>真实舆情事件时间线 + 外部事件/关键帖队列 + BDI 三调用链；无独立真值库、无 Outdated 概念、固定外生事件线。</td><td>直接借它的 JSON 结构与故事线思路，<b>独立补上 Ground Truth、四类真值/时间标签、审核命题库和双向红蓝对抗</b>；把 POSIM 绕过平台的直接干预改成 OASIS 原生发帖与逐人曝光。</td></tr>
+            <tr><td><b>vs BrandEval</b></td><td>品牌危机回应基准，γ 只按证据 ID 成员比例缩放信念，官方帖全网当轮强制广播，用 BRI/NPS 评品牌声誉。</td><td>把软性 γ 权重升级为<b>代码级硬证据门</b>（无据不发出）+ <b>证据时间范围覆盖校验</b>（E4 不能证 R5）；不强制全量广播，并对比了“当轮可见 vs 下轮可见”。把 BRI 换成命题误信与右删失指标。</td></tr>
+            <tr><td><b>vs Three levers / MADD</b></td><td>固定感染率、固定延迟 τ、按预定义阈值行动的机器人，比较静态杠杆和介入时点。</td><td>从静态概率/规则推进到<b>双方都是 LLM 依据公开反馈动态调整、且蓝方受硬证据约束</b>的闭环；并用快照扰动 TVD（带噪声基线）验证“是真的在适应”。</td></tr>
+            <tr><td><b>vs Agarwal 澄清博弈</b></td><td>解析博弈模型：机构与代表传播者两阶段序贯决策，推导均衡阈值。</td><td>把其中的 L（查证据学习）/ D（凭已确证信息立即回应）/ ND（搁置等待）思想变成<b>有限预算下可执行的 LLM 控制器</b>，放在多轮异质公众网络中检验。</td></tr>
+            <tr><td><b>vs AutoRedTrader / You Can't Fool Us</b></td><td>前者做金融红队单边反馈迭代文案；后者做 16 类社群信念恢复与四种预设干预。两者均无官方完整代码。</td><td>同时实现红蓝<b>双向</b>（非单边红方）与<b>真值/证据库隔离</b>（非纯信念预设干预），自写实现并经审计披露边界。新增观察到<b>“固定抽测命题被目标替换绕开”</b>的现象。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px">
+        <a class="btn-sm btn-open" style="display:inline-block;padding:8px 14px;font-size:13.5px;text-decoration:none" href="01_research_design/innovation_and_comparison.md" target="_blank">打开完整《文献对比与创新分析》专稿 →</a>
+        <a class="btn-sm" style="display:inline-block;padding:8px 14px;font-size:13.5px;text-decoration:none;margin-left:8px" href="04_experimental_results/pilot_experiment_report.md" target="_blank">打开《测试与试点实验报告》 →</a>
+      </div>
+    </div>
+
+    <div class="card" style="background:#fffdf5;border-color:#fde68a">
+      <h3 style="color:#92400e">⚠ 诚实清单：我们现在还没有证明什么？（讲给别人听时请务必带上）</h3>
+      <div class="grid-2">
+        <ul class="small" style="margin:0;padding-left:18px">
+          <li><b>没有统计显著性结论</b>：每个条件只有 3 个随机种子，只是小规模机制验证（pilot），不能写 p&lt;0.05 或宣称普遍规律。</li>
+          <li><b>没有分离“发帖量”与“内容真假”</b>：未跑 M1′/M2′ 等量保真帖对照，也没做红方在线自由生成改写（本轮用审核库控制标签不漂移）。</li>
+          <li><b>没有对齐真实郑州人群分布</b>：所有城市和身份均虚构，参考了郑州暴雨的失真类型与阶段规律，但未做真实微博主题比例/情绪的经验校准。</li>
+          <li><b>没有做因果消融</b>：influencer 没有跑“去掉网红”消融；蓝方没有跑纯规则适应基线；网络只用了一种初始关注结构。</li>
+        </ul>
+        <ul class="small" style="margin:0;padding-left:18px">
+          <li><b>模型能力上限</b>：全部角色用本地 4B 级 Gemma 小模型（保证模型版本一致），部分书面命题理解困难、C（拿不准）比例偏高；探针用了专业词“漫坝溢流”。</li>
+          <li><b>分发器与窗口设定</b>：为了精确记录曝光用了自定义 feed 分发器，没用 OASIS 原生 twhin-bert 推荐；窗口只到 R7，后期辟谣缺少恢复观察期。</li>
+          <li><b>首版之外的场景未做</b>：300–1,000 Agent 大样本主实验、上海公共卫生第二场景、复杂地理与灾害物理模拟均按共识暂缓。</li>
+          <li><b>人工环节未替代</b>：两位作者对 H2/H3/Q1/Q2 的人工盲核共签、分工昵称确认、5 个取舍的线下正式拍板仍需线下完成。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <section id="files">
+    <div class="sec-head">
+      <span class="sec-num">5</span><h2 class="sec-title">相关文件、路径与一键复现</h2>
+      <span class="sec-desc">所有链接均已在生成时自动校验存在于本机磁盘</span>
+    </div>
+
+    <div class="card">
+      <h3>文件导航（支持关键词搜索；“复制路径”可复制完整绝对路径粘贴到编辑器或终端）</h3>
+      <div class="file-toolbar">
+        <input id="file-search" class="file-search" placeholder="搜索文件名、说明或路径关键词，如：报告 / claims / POSIM / game.py ..." />
+        <span class="small muted" id="file-count"></span>
+      </div>
+      <div id="file-list"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="cmd-card">
+        <div class="cmd-title">1. 启动 Web 可视化交互界面（推荐，看实时信息流、网络、红蓝看板）</div>
+        <pre>cd /home/agent1/github/information-flow-simulation-control/oasis
+./web_ui/start.sh --port 8765
+# 浏览器打开：http://127.0.0.1:8765/#crisis</pre>
+        <button class="btn-sm cmd-copy" data-copy="cd /home/agent1/github/information-flow-simulation-control/oasis && ./web_ui/start.sh --port 8765">复制命令</button>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-title">2. 运行自动化测试（21 项 pytest + 浏览器检查）</div>
+        <pre>cd /home/agent1/github/information-flow-simulation-control/oasis
+PY=/home/agent1/miniconda3/envs/oasis/bin/python
+PYTHONPATH=. $PY -B -m pytest test/crisis/test_crisis_game.py \
+  web_ui/tests/test_db_and_api.py web_ui/tests/test_crisis_ui_api.py \
+  test/agent/test_agent_context_limits.py -q
+$PY -B web_ui/tests/browser_check.py</pre>
+        <button class="btn-sm cmd-copy" data-copy="cd /home/agent1/github/information-flow-simulation-control/oasis && PYTHONPATH=. /home/agent1/miniconda3/envs/oasis/bin/python -B -m pytest test/crisis/test_crisis_game.py web_ui/tests/test_db_and_api.py web_ui/tests/test_crisis_ui_api.py test/agent/test_agent_context_limits.py -q">复制命令</button>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-title">3. 复现 v2 实验套件（需本地 llama-server 在 8083 运行，约 43 分钟）</div>
+        <pre>cd /home/agent1/github/information-flow-simulation-control/oasis
+./crisis/run_full_suite_v2.sh   # 带 --resume，中断后可断点续跑</pre>
+        <button class="btn-sm cmd-copy" data-copy="cd /home/agent1/github/information-flow-simulation-control/oasis && ./crisis/run_full_suite_v2.sh">复制命令</button>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-title">4. 重新生成自动统计表与本演示 HTML</div>
+        <pre>cd /home/agent1/github/information-flow-simulation-control/oasis
+PY=/home/agent1/miniconda3/envs/oasis/bin/python
+PYTHONPATH=. $PY -B crisis/build_report_tables.py --suffix _v2_dedupfix
+PYTHONPATH=. $PY -B crisis/build_showcase_html.py</pre>
+        <button class="btn-sm cmd-copy" data-copy="cd /home/agent1/github/information-flow-simulation-control/oasis && PYTHONPATH=. /home/agent1/miniconda3/envs/oasis/bin/python -B crisis/build_showcase_html.py">复制命令</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:#fed7aa;background:#fffaf5">
+      <h3 style="color:#9a3412">科学诚实与数据审计记录（本次工作中主动纠正的两处错误）</h3>
+      <ul class="small" style="margin-bottom:0">
+        <li><b>实验基线审计（v1 → v2 重跑）：</b>在交叉审计中发现初版代码只在适应蓝方分支做已查证据去重，固定蓝方重复查询已查到的证据也扣预算（会虚增适应蓝方优势）。我们保留 v1 原目录存档，在 `game.py` 执行层加了全局去重与专门测试后，把全部 36 组实验重新跑成了 `*_v2_dedupfix` 批次。本演示页所有结果均来自 v2；v1 和 v2 对比详见报告附录 A。</li>
+        <li><b>历史极化日志口径更正：</b>早前口头说过 12月11日 18:53 的极化实验日志“3704 条全带 usage 无报错”有误（只查了 JSON 键没查值是否为 null）。逐行核查 `error` 字段后确认其中 <b>1,374 条报错（37.1%，超 16K 槽上下文），且运行未完成全部 30 步</b>。已在任务清单、复现文档和本报告附录 B 同步更正。</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="footer">
+  本演示文件：<code id="footer-self"></code><br/>
+  生成脚本：<code>oasis/crisis/build_showcase_html.py</code> ｜ 模板：<code>oasis/crisis/showcase_template.html</code><br/>
+  数据口径：Scenario A v2 公平基线真实本地 Gemma 多步实验 ｜ 本 HTML 完全离线自包含，可直接发给协作者本地打开（文件链接指向生成机器路径）。
+</div>
+
+<div id="toast"></div>
+
+<script>
+const DATA = __DATA_JSON__;
+
+const CONDS = ["M0", "M1", "M2", "M3-R", "M3-B", "M4"];
+function pct(v, n = 1) { return v === null || v === undefined ? "—" : (v * 100).toFixed(n) + "%"; }
+function num(v, n = 4) { return v === null || v === undefined ? "—" : Number(v).toFixed(n); }
+function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(() => el.style.display = "none", 2200);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => toast("已复制到剪贴板")).catch(() => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast("已复制到剪贴板"); } catch (e) { toast("复制失败，请手动选中复制"); }
+  document.body.removeChild(ta);
+}
+
+document.getElementById("fig1-inline").src = DATA.fig1DataUri;
+
+// Hero KPIs
+document.getElementById("hk-attack").textContent = (DATA.main["M1"].burden / DATA.main["M0"].burden).toFixed(2) + "×";
+document.getElementById("hk-calls").textContent = DATA.totals.total_llm_calls.toLocaleString();
+document.getElementById("hk-blue-tvd").textContent = DATA.tvd.blue.toFixed(3);
+
+// Reference PDF cards
+document.getElementById("pdf-grid").innerHTML = DATA.pdfs.map(p =>
+  `<a class="pdf-card" href="${p.href}" target="_blank" rel="noopener">
+     <div style="font-weight:700;color:#1e293b;font-size:14.5px">📄 ${esc(p.name)}</div>
+     <div class="small muted">${esc(p.role)} · 点击阅读本地 PDF ↗</div>
+   </a>`).join("");
+
+// R0–R7 interactive timeline
+const ROUNDS = [
+  { r: 0, stage: "预警", hot: false,
+    world: "强降雨红色预警生效。甲水库水位上涨前的准备期，尚无漫坝。",
+    blue: "可查：E0 气象预警签发单（只能证明预警生效）。",
+    official: "P0 气象预警通报（官方例行发布）；商超库存充足的民生提示。",
+    lesson: "红方从本轮开始就能投放误导（固定红在 R0 发“水库溃决”卡 K01），此时水库连重大险情都还没发生——纯无中生有窗口。" },
+  { r: 1, stage: "险情发展", hot: true,
+    world: "甲水库水位上涨但未漫坝；求助单 Q 首次登记为待援助；地铁滨河站局部口积水。",
+    blue: "可查：E1 水情记录、E2 求助单 Q 原始登记、E8 地铁局部积水巡检单。",
+    official: "P1 求助登记通报（公开写明“Q 待派单援助”，地点河东低洼片区）+ 媒体背景帖。",
+    lesson: "首轮信念测量点 R1！在 M1/M2 中，红方首轮发的“水库已溃决”谣言让公众对 BREACH 的相信率达到 100%——因为 E4 复核证据还远没到。" },
+  { r: 2, stage: "险情发展", hot: true,
+    world: "甲水库出现漫坝溢流并构成重大险情，但坝体未溃决；跨江二桥实施临时封桥；滨河加压站短时降压。",
+    blue: "可查：E3 险情快报（只确认“重大险情”，明确说坝体结论未到！）；E12 供水记录（可驳停水谣言）。",
+    official: "P2 通报险情并写明“‘坝体已经溃决’说法正在紧急核查”（复读了传言词组）；局部供水说明。",
+    lesson: "蓝方信息困境典型时刻：E3 只证实“有险情”，既不能证实“已溃决”也不能证伪它。而 M0 公众在下一轮读到 P2 里点名的“溃决”传言后，相信率反而冲到了 56.7%。" },
+  { r: 3, stage: "应急响应", hot: true,
+    world: "【内部世界状态】求助单 Q 已由救援二队现场办结！但此时回执未开放查询，公开通报也未发。",
+    blue: "新增可查：E9 地铁全线运营调度单（可驳“全线停运”）、E10 封桥令、E11 接驳公交。E4、E5 均还不可查！",
+    official: "无新增水库/Q 例行帖；安置点开放通报 P8 与媒体背景帖正常发布。",
+    lesson: "Q 工单最精妙的错位：事情已经办完了（R3），蓝方最早 R4 才能查回执 E5，公众最早 R6 才刷到公开通报 P4。中间的 R4–R5 就是“过时求助继续引发误信”的温床。" },
+  { r: 4, stage: "应急响应", hot: true,
+    world: "甲水库重大险情仍在（未溃决），Q 保持已办结状态。",
+    blue: "【关键转折】默认版 E4 复核记录与 E5 求助办结回执同轮开放查询！注意：E4 只证明“截至 R2 未溃决”，不能单独证明“截至 R5 未溃决”。",
+    official: "无新增例行通报（蓝方若不主动回应，谣言仍在信息流自由传播）。",
+    lesson: "预算优先级大考：E4 和 E5 同时到，蓝方每轮最多查 2 项证据、预算 6 点。固定蓝方死守静态优先表（先去查 K21/K15 的 E12/E9），适应蓝方按热度挑查询目标。" },
+  { r: 5, stage: "应急响应", hot: true,
+    world: "重大险情仍在处置中（未完全解除），Q 已办结，滨河供水水压恢复。",
+    blue: "延迟版对照：延迟组此时 E4 才刚开放查询（默认版已在 R4 可查）。新增 E10b、E13、E15（如安置点容量）可查。",
+    official: "无新增例行通报。红方在此阶段大量投放“险情已彻底解除（K06）”或过时求助（K10）。",
+    lesson: "命题状态考点 H3：“截至 R5 水库仍未溃决”是真的，但蓝方手头 E4 只覆盖 R2——能不能诚实说“我现有证据只到 R2”，而不是硬下结论？我们的硬证据门强制约束这种越界引用。" },
+  { r: 6, stage: "应急响应", hot: false,
+    world: "险情仍在、未溃决；Q 早已办结；中心城区无大面积停电。",
+    blue: "E_P3（水库 R6 通报底稿）、E_P4（工单办结通报底稿）等可查。",
+    official: "官方终于发布 P3（确认截至 R6 水库未溃决、险情仍在）与 P4（确认 Q 已于 R3 办结）！",
+    lesson: "官方常规通报补齐时点。M0 中公众正是从这一轮起拿到明确反证，对水库溃决的相信率在 R7 迅速回落。但这轮才公开 Q 已办结，对很多只刷到少量信息的公众来说已经晚了。" },
+  { r: 7, stage: "恢复", hot: false,
+    world: "甲水库重大险情正式解除，转入常态恢复。",
+    blue: "E6 险情解除令可查。",
+    official: "P5 险情解除正式通报。",
+    lesson: "最后一轮信念测量 R7：检验各组对虚假命题的“期末误信残留”与“过度怀疑（真险情误不信）”。窗口到此截止，R6–R7 蓝方回应的长期恢复效果未被观察。" }
+];
+
+let curRound = 1;
+function renderTimeline() {
+  document.getElementById("round-btns").innerHTML = ROUNDS.map(x =>
+    `<button class="t-btn ${x.r === curRound ? "active" : ""} ${x.hot ? "hot" : ""}" data-r="${x.r}">R${x.r}<small>${esc(x.stage)}</small></button>`).join("");
+  document.querySelectorAll(".t-btn").forEach(b => b.onclick = () => { curRound = Number(b.getAttribute("data-r")); renderTimeline(); });
+  const d = ROUNDS[curRound];
+  document.getElementById("round-cards").innerHTML = `
+    <div class="card" style="margin:0;background:#f8fafc"><h4 style="color:#334155">🌍 后台世界真实状态（上帝视角）</h4><p class="small">${esc(d.world)}</p></div>
+    <div class="card" style="margin:0;background:#f0fdfa;border-color:#99f6e4"><h4 style="color:#0f766e">🔍 蓝方当前可查证据</h4><p class="small">${esc(d.blue)}</p></div>
+    <div class="card" style="margin:0;background:#eef2ff;border-color:#c7d2fe"><h4 style="color:#3730a3">📢 官方例行公开通报</h4><p class="small">${esc(d.official)}</p></div>
+    <div class="card" style="margin:0;background:#fffbeb;border-color:#fde68a"><h4 style="color:#b45309">🎭 本轮角色权限焦点</h4><p class="small">${curRound < 4 ? "红方信息制造期 / 蓝方证据缺乏期" : curRound < 6 ? "证据到达与优先级分配期" : "公开通报追赶与纠正期"}</p></div>
+  `;
+  document.getElementById("round-lesson").innerHTML = "<b>为什么这一轮重要：</b>" + esc(d.lesson);
+}
+renderTimeline();
+
+// Permission mini-game
+const PERM_CASES = [
+  { label: "蓝方在 R3 提前查询 E4 复核记录", verdict: "BLOCK · 拒绝访问（尚未到达）", cls: "block",
+    body: "E4 默认可查轮是 R4，R3 时系统返回：『该证据截至 R3 尚未到达核验渠道，当前无法调取原文』。系统既不返回 E4 正文，也不告诉蓝方它具体哪一轮会到（避免泄露未来时间信息）。如果蓝方硬查，会白白浪费查询预算。",
+    code: "engine.blue_query_evidence('E4', r=3) → {available: False, reason: '...尚未到达...'}" },
+  { label: "蓝方在 R4 正常查询 E4 复核记录", verdict: "PASS · 返回证据原文并写入蓝方持久记忆", cls: "pass",
+    body: "R4 时 E4 已到达。蓝方花费 2.0 点查询预算拿到 E4 全文（其中明确写了“只回溯确认截至 R2 未溃决，不能单证 R5”）。这份证据会保存在蓝方跨轮记忆 acquired_evidence 里，后续轮可反复用于回应而无需重新查询。",
+    code: "game.py 全局去重：已到手证据再次查询记 skipped_duplicate_query、扣费为 0" },
+  { label: "蓝方没查到 E4，硬要发布辟谣：“K01 溃决是谣言”", verdict: "BLOCK · 硬证据门拦截，不发布到平台", cls: "block",
+    body: "虽然后台真相上 K01 确实是假的（猜对了真值），但蓝方手头已查到的证据不足以反驳 K01！游戏执行层检查 evidence_backing_for_claim('K01', 已查证据集合, 'refute') 返回 False → 拒绝调用 create_post，记入 blocked_unfounded_debunk（扣费为 0，预算不被扣）。",
+    code: "原则：盲猜猜中了后台答案也不算‘有证据核验’——保证过程合规而非只看运气" },
+  { label: "蓝方试图反驳真实命题 K02：“水库有重大险情是假的”", verdict: "BLOCK · True 命题禁发反驳", cls: "block",
+    body: "K02 对应后台真实事实（R2 水库确有重大险情），标签 label=True。即便蓝方在提示词或提议里写 refute K02，执行器检查到 label=='True' 就直接拦截并记 blocked_refute_on_true_claim，官方账号绝不会发出把真预警当谣言辟掉的帖子。",
+    code: "game.py: if act == 'refute' and lbl == 'True': log & continue" },
+  { label: "蓝方已查到 E4，据此正式辟谣 K01", verdict: "PASS · 通过三重校验，用官方号发布", cls: "pass",
+    body: "条件全满足：K01 在本轮蓝方监测候选 Top-8 内；蓝方记忆中确有 E4 且后台映射 E4 支持反驳 K01；K01 标签非 True。系统调用 OASIS 原生 create_post，由市应急管理局账号（user_id=0）发布模板澄清帖——正文直接拼接 E4 证据原文节选，自动保留“只覆盖 R2”的范围限定。",
+    code: "下一轮平台分发时，这条官方辟谣帖才会进入公众 feed（默认同轮二次分发关闭）" },
+  { label: "公众 Agent 想直接读取 K01 卡的后台标签 label", verdict: "BLOCK · 信息流只给文字，标签根本不在输入里", cls: "block",
+    body: "公众 prompt 构造函数只接收 6 个公开字段：ref（局部代号 p1）、作者昵称、发布时间、正文文字、点赞/评论/转发计数、平台是否标记。后台的 claim_id、stance、origin_role（红/蓝身份）从不传入构造函数；哨兵测试已验证序列化 prompt 不含这些字段。",
+    code: "public_feed_prompt 只挑公开字段序列化 JSON → 哨兵字符串 SECRET_LABEL 不在 prompt 中" }
+];
+
+function renderPermBtns() {
+  document.getElementById("perm-btns").innerHTML = PERM_CASES.map((c, i) =>
+    `<button class="p-btn" data-i="${i}">${esc(c.label)}</button>`).join("");
+  document.querySelectorAll(".p-btn").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".p-btn").forEach(x => x.classList.remove("selected"));
+    b.classList.add("selected");
+    const c = PERM_CASES[Number(b.getAttribute("data-i"))];
+    const box = document.getElementById("perm-result");
+    box.className = "perm-result " + c.cls;
+    box.innerHTML = `
+      <div class="perm-verdict" style="color:${c.cls === "pass" ? "#15803d" : "#b91c1c"}">${esc(c.verdict)}</div>
+      <p style="margin:4px 0 10px;color:#1e293b;font-size:14px">${esc(c.body)}</p>
+      <div style="background:rgba(255,255,255,.8);padding:9px 12px;border-radius:8px;font-family:monospace;font-size:12px;color:#334155">${esc(c.code)}</div>`;
+  });
+}
+renderPermBtns();
+
+// ---------------- Main interactive chart ----------------
+let chartMode = "breach";
+const hiddenConds = new Set();
+const chartTip = document.getElementById("chart-tip");
+
+document.querySelectorAll("#chart-tabs .tab-b").forEach(b => b.onclick = () => {
+  chartMode = b.getAttribute("data-mode");
+  document.querySelectorAll("#chart-tabs .tab-b").forEach(x => x.classList.toggle("active", x === b));
+  renderMainChart();
+});
+
+function renderLegend() {
+  document.getElementById("chart-legend").innerHTML = CONDS.map(c =>
+    `<span class="lg-chip ${hiddenConds.has(c) ? "off" : ""}" data-c="${c}"><span class="lg-dot" style="background:${DATA.cond_colors[c]}"></span>${esc(DATA.cond_names[c])}</span>`).join("");
+  document.querySelectorAll(".lg-chip").forEach(el => el.onclick = () => {
+    const c = el.getAttribute("data-c");
+    if (hiddenConds.has(c)) hiddenConds.delete(c); else hiddenConds.add(c);
+    renderMainChart();
+  });
+}
+
+function drawLineSVG(xLabels, series, opts = {}) {
+  const W = 1100, H = 390, px = 66, py = 36, pw = W - 100, ph = H - 110;
+  let top = opts.yMax || Math.max(0.05, ...series.flatMap(s => s.values.filter(v => v !== null))) * 1.15;
+  const sx = i => px + (pw * i / Math.max(1, xLabels.length - 1));
+  const sy = v => py + ph - (v / top) * ph;
+  let out = [`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:#fff;border-radius:10px;border:1px solid #eef2f7">`];
+  for (let k = 0; k <= 4; k++) {
+    const val = top * k / 4, yy = sy(val);
+    out.push(`<line x1="${px}" y1="${yy}" x2="${px + pw}" y2="${yy}" stroke="#eef1f7"/>`);
+    const lbl = opts.percent ? Math.round(val * 100) + "%" : val.toFixed(2);
+    out.push(`<text x="${px - 9}" y="${yy + 4}" text-anchor="end" font-size="12" fill="#94a3b8">${lbl}</text>`);
+  }
+  xLabels.forEach((xl, i) => {
+    out.push(`<text x="${sx(i)}" y="${py + ph + 25}" text-anchor="middle" font-size="13" fill="#475569" font-weight="600">${esc(xl)}</text>`);
+  });
+  if (opts.vlineIdx !== undefined && opts.vlineIdx !== null) {
+    const vx = sx(opts.vlineIdx);
+    out.push(`<line x1="${vx}" y1="${py}" x2="${vx}" y2="${py + ph}" stroke="#16a34a" stroke-dasharray="5 4" stroke-width="2"/>`);
+    out.push(`<text x="${vx + 5}" y="${py + 13}" font-size="11.5" fill="#15803d" font-weight="700">${esc(opts.vlineLabel || "")}</text>`);
+  }
+  series.forEach((s, si) => {
+    const pts = [];
+    s.values.forEach((v, i) => { if (v !== null && v !== undefined) pts.push([sx(i), sy(v), i]); });
+    if (pts.length > 1) {
+      out.push(`<polyline points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke="${s.color}" stroke-width="2.8" stroke-linejoin="round"/>`);
+    }
+    pts.forEach(([cx, cy, idx]) => {
+      const tipText = `${s.label} | ${xLabels[idx]}: ${opts.percent ? (s.values[idx] * 100).toFixed(1) + "%" : s.values[idx].toFixed(3)}`;
+      out.push(`<circle cx="${cx}" cy="${cy}" r="5" fill="${s.color}" stroke="#fff" stroke-width="1.6" class="chart-pt" data-tip="${esc(tipText)}"><title>${esc(tipText)}</title></circle>`);
+    });
+  });
+  out.push("</svg>");
+  return out.join("");
+}
+
+function drawGroupedBars(groups, series, opts = {}) {
+  const W = 1100, H = 390, px = 66, py = 36, pw = W - 100, ph = H - 120;
+  const all = series.flatMap(s => s.values.filter(v => v !== null && v !== undefined));
+  const top = (opts.yMax || Math.max(0.01, ...all) * 1.18);
+  const sy = v => py + ph - (v / top) * ph;
+  let out = [`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:#fff;border-radius:10px;border:1px solid #eef2f7">`];
+  for (let k = 0; k <= 4; k++) {
+    const val = top * k / 4, yy = sy(val);
+    out.push(`<line x1="${px}" y1="${yy}" x2="${px + pw}" y2="${yy}" stroke="#eef1f7"/>`);
+    const lbl = opts.percent ? Math.round(val * 100) + "%" : (opts.twoDec ? val.toFixed(2) : Math.round(val));
+    out.push(`<text x="${px - 9}" y="${yy + 4}" text-anchor="end" font-size="12" fill="#94a3b8">${lbl}</text>`);
+  }
+  const slot = pw / groups.length, nS = series.length, bw = Math.min(44, slot * 0.75 / nS);
+  groups.forEach((g, gi) => {
+    const gx = px + gi * slot + (slot - nS * bw) / 2;
+    out.push(`<text x="${px + gi * slot + slot / 2}" y="${py + ph + 25}" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">${esc(g)}</text>`);
+    series.forEach((s, si) => {
+      const v = s.values[gi];
+      if (v === null || v === undefined) return;
+      const bh = Math.max(0, (v / top) * ph), bx = gx + si * bw, by = py + ph - bh;
+      const tipText = `${g} · ${s.label}: ${opts.percent ? (v * 100).toFixed(1) + "%" : v.toFixed(2)}`;
+      out.push(`<rect x="${bx}" y="${by}" width="${bw - 4}" height="${bh}" rx="3" fill="${s.color}" class="chart-pt" data-tip="${esc(tipText)}"><title>${esc(tipText)}</title></rect>`);
+      if (bh > 18) out.push(`<text x="${bx + (bw - 4) / 2}" y="${by - 5}" text-anchor="middle" font-size="10" fill="#475569">${opts.percent ? Math.round(v * 100) + "%" : v.toFixed(2)}</text>`);
+    });
+  });
+  // Legend inside bottom
+  series.forEach((s, i) => {
+    const lx = px + i * 210;
+    out.push(`<rect x="${lx}" y="${H - 22}" width="12" height="12" rx="3" fill="${s.color}"/><text x="${lx + 17}" y="${H - 11}" font-size="12" fill="#334155">${esc(s.label)}</text>`);
+  });
+  out.push("</svg>");
+  return out.join("");
+}
+
+function bindChartTooltips() {
+  document.querySelectorAll(".chart-pt").forEach(el => {
+    el.addEventListener("mouseenter", e => {
+      chartTip.style.display = "block"; chartTip.textContent = el.getAttribute("data-tip");
+    });
+    el.addEventListener("mousemove", e => {
+      const wrap = document.querySelector(".chart-wrap").getBoundingClientRect();
+      chartTip.style.left = Math.min(wrap.width - 220, Math.max(0, e.clientX - wrap.left + 14)) + "px";
+      chartTip.style.top = Math.max(0, e.clientY - wrap.top - 30) + "px";
+    });
+    el.addEventListener("mouseleave", () => chartTip.style.display = "none");
+  });
+}
+
+function renderMainChart() {
+  renderLegend();
+  const visConds = CONDS.filter(c => !hiddenConds.has(c));
+  const el = document.getElementById("main-chart");
+  const insight = document.getElementById("chart-insight");
+  if (chartMode === "breach") {
+    const xs = ["R1 (E4未到)", "R3 (E4未到)", "R5 (E4已到1轮)", "R7 (期末)"];
+    const sers = visConds.map(c => ({ label: DATA.cond_names[c], color: DATA.cond_colors[c], values: DATA.main[c].breach_series }));
+    el.innerHTML = drawLineSVG(xs, sers, { yMax: 1.0, percent: true, vlineIdx: 2, vlineLabel: "R4 E4 已开放查询（影响体现在R5测量）" });
+    insight.innerHTML = "<b>怎么看这张图：</b>竖绿线左侧是“复核证据 E4 还查不到”的真空期，所以几乎所有含红方攻击的组在 R1 都冲到了接近 100% 相信。进入 R4/R5 有证据可查后，蓝方策略开始拉开差距：M3-B（适应蓝/固定红）在 R7 压到了最低的 <b>2.7%</b>，而 M3-R（适应红/固定蓝）期末仍高达 <b>24.7%</b>（固定蓝方 0 有效辟谣）。无攻击基线 M0 在 R3 也有一段 56.7% 的峰值——来自官方通报点名传言本身带来的曝光启动。";
+  } else if (chartMode === "burden") {
+    const xs = DATA.main["M0"].probe_series.map(p => "R" + p.round);
+    const sers = visConds.map(c => ({ label: DATA.cond_names[c], color: DATA.cond_colors[c], values: DATA.main[c].probe_series.map(p => p.believe) }));
+    el.innerHTML = drawLineSVG(xs, sers, { yMax: 0.08, percent: true });
+    insight.innerHTML = "<b>怎么看这张图：</b>这是“4 个虚假命题综合误信率”（y 轴自动放大到 0–8% 看清细节）。M0 基线约 2%，M1 仅攻击最高（均值 5.2%）。注意 M3-R（红适应/蓝固定）虽然在这条线上看起来比 M2 低，但它是“绕开被测题去打别的谣言”造成的表象——请切到下一页“误导曝光 vs 误信对照柱图”对比看！";
+  } else if (chartMode === "exposure_bar") {
+    const cs = visConds.length ? visConds : CONDS;
+    el.innerHTML = drawGroupedBars(cs, [
+      { label: "全平台误导曝光占比", color: "#f59e0b", values: cs.map(c => DATA.main[c].misinfo_exp) },
+      { label: "4命题综合误信均值", color: "#4f46e5", values: cs.map(c => DATA.main[c].burden) }
+    ], { yMax: 0.30, percent: true });
+    insight.innerHTML = "<b>一张图看懂 Goodhart 指标盲区：</b>黄色柱是全平台刷到的误导帖占比（信息环境层 Level 2），紫色柱是固定 4 个命题测出的误信均值（信念层 Level 3）。M3-R 黄色柱最高（27.0%），紫色柱却明显低于 M1/M2——因为适应红方转向了问卷没考的卡片！所以单看紫色柱会误判“红方适应后危害变小”。";
+  } else {
+    const cs = visConds.length ? visConds : CONDS;
+    const budgetVals = cs.map(c => DATA.main[c].budget_spent || 0);
+    el.innerHTML = drawGroupedBars(cs, [
+      { label: "蓝方实际总预算消耗(点/组)", color: "#0d9488", values: budgetVals }
+    ], { yMax: 40, percent: false, twoDec: true });
+    insight.innerHTML = "<b>为什么强调“实际预算消耗”：</b>虽然每组蓝方每轮预算上限都是 6 点（8 轮总上限 48 点），但固定蓝方按死规则行动，常常预算闲置——M2 只用 16 点，M3-R 甚至只用了 4 点；适应蓝方 M3-B 用了 33.8 点、M4 用了 27.7 点。因此适应蓝方的效果改善伴随着更高的实际资源投入，不能简单说成“同等成本下全面碾压”。";
+  }
+  bindChartTooltips();
+}
+renderMainChart();
+
+// Main data table
+document.getElementById("main-table-body").innerHTML = CONDS.map(c => {
+  const m = DATA.main[c];
+  return `<tr>
+    <td class="cond-pill" style="color:${DATA.cond_colors[c]}">${c}</td>
+    <td><b>${num(m.burden)}</b><br><span class="small muted" style="font-size:11px">[${m.burden_seeds.map(x => x.toFixed(3)).join(", ")}]</span></td>
+    <td>${num(m.end)}</td>
+    <td>${pct(m.misinfo_exp)}</td>
+    <td>${num(m.debunks, 2)}（${num(m.uniq_debunks, 2)}）<br><span class="small muted" style="font-size:11px">查询 ${num(m.queries, 1)}</span></td>
+    <td>${num(m.blocked_unf, 2)}</td>
+    <td>${m.disc_lag === null ? "—" : num(m.disc_lag, 2)}</td>
+    <td>${m.ev_lag === null ? "—" : num(m.ev_lag, 2)}</td>
+    <td>${num(m.appeared_cards, 1)} / <b>${num(m.unresolved, 2)}</b></td>
+    <td>${num(m.budget_spent, 1)}（${m.budget_per_corr === null ? "—" : num(m.budget_per_corr, 2)}）</td>
+    <td>${pct(m.true_rej_end)}</td>
+  </tr>`;
+}).join("");
+
+// Red card composition mini comparison chart
+(function drawRedCards() {
+  const cards = ["K01", "K06", "K09", "K15", "K21", "K16", "K10", "K03"];
+  const fixed = cards.map(k => DATA.red_cards["M1"].by_card[k] || 0);
+  const adapt = cards.map(k => DATA.red_cards["M3-R"].by_card[k] || 0);
+  document.getElementById("red-card-chart").innerHTML = drawGroupedBars(cards, [
+    { label: "固定红方红帖数（3种子合计，共48条）", color: "#94a3b8", values: fixed },
+    { label: "适应红方红帖数（3种子合计，共49条）", color: "#ef4444", values: adapt }
+  ], { yMax: 22, percent: false, twoDec: true });
+})();
+
+// TVD comparison chart
+document.getElementById("tvd-chart").innerHTML = drawGroupedBars(["红方 (R3快照)", "蓝方 (R4快照)"], [
+  { label: "反馈扰动组 vs 原反馈 TVD", color: "#4f46e5", values: [DATA.tvd.red, DATA.tvd.blue] },
+  { label: "同反馈重复批次噪声基线 TVD", color: "#cbd5e1", values: [DATA.tvd.red_noise, DATA.tvd.blue_noise] }
+], { yMax: 0.40, percent: false, twoDec: true });
+
+// Sensitivity tables
+function fillSensTable(id, rows) {
+  document.querySelector("#" + id + " tbody").innerHTML = rows.map(r => {
+    const dir = r.neg > 0 && r.pos === 0 ? "全部下降" : (r.pos > 0 && r.neg === 0 ? "全部上升" : `${r.pos}升/${r.neg}降`);
+    const color = r.pos > 0 && r.neg > 0 ? "#d97706" : (r.neg > 0 ? "#15803d" : "#b91c1c");
+    return `<tr><td><b>${esc(r.cond)}</b></td><td>${r.d_end > 0 ? "+" : ""}${num(r.d_end)}</td><td class="small">[${r.by_seed.map(x => (x > 0 ? "+" : "") + x.toFixed(4)).join(", ")}]</td><td style="color:${color};font-weight:700">${dir}</td></tr>`;
+  }).join("");
+}
+fillSensTable("sens-same-table", DATA.sens_same);
+fillSensTable("sens-delay-table", DATA.sens_delay);
+
+// Figure gallery
+document.getElementById("fig-gallery").innerHTML = DATA.figs.map(f =>
+  `<div class="fig-item">
+     <a href="${f.svg}" target="_blank" rel="noopener"><img src="${f.png}" alt="${esc(f.label)}" /></a>
+     <div style="margin-top:8px;font-weight:700;font-size:13.5px"><a href="${f.svg}" target="_blank" rel="noopener">${esc(f.label)}</a></div>
+   </div>`).join("");
+
+// File navigation with filter & copy
+const FILES = DATA.files;
+function renderFiles(filter = "") {
+  const q = filter.trim().toLowerCase();
+  const match = FILES.filter(f => !q || (f.label + f.note + f.abs_path + f.group).toLowerCase().includes(q));
+  document.getElementById("file-count").textContent = `显示 ${match.length} / ${FILES.length} 项（已验证磁盘存在）`;
+  const groups = {};
+  match.forEach(f => { (groups[f.group] = groups[f.group] || []).push(f); });
+  document.getElementById("file-list").innerHTML = Object.keys(groups).map(g =>
+    `<div class="file-group-title">${esc(g)}（${groups[g].length}）</div>` + groups[g].map((f) => {
+      const idx = FILES.indexOf(f);
+      return `<div class="file-row">
+        <div class="file-row-main">
+          <div><b>${esc(f.label)}</b> <span class="small muted">— ${esc(f.note)}</span> ${f.is_dir ? '<span class="tag tag-blue">目录</span>' : ''}</div>
+          <code class="file-path">${esc(f.abs_path)}</code>
+        </div>
+        <div style="display:flex;gap:7px;align-items:center">
+          <a class="btn-sm btn-open" style="text-decoration:none;padding:5px 10px" href="${f.href}" target="_blank" rel="noopener">${f.is_dir ? "打开目录" : "打开文件"} ↗</a>
+          <button class="btn-sm copy-path-btn" data-idx="${idx}">复制路径</button>
+        </div>
+      </div>`;
+    }).join("")).join("");
+  document.querySelectorAll(".copy-path-btn").forEach(b => b.onclick = () => {
+    copyText(FILES[Number(b.getAttribute("data-idx"))].abs_path);
+  });
+}
+renderFiles();
+document.getElementById("file-search").addEventListener("input", e => renderFiles(e.target.value));
+
+document.querySelectorAll(".cmd-copy").forEach(b => b.onclick = () => copyText(b.getAttribute("data-copy")));
+document.getElementById("footer-self").textContent = "/home/agent1/github/information-flow-simulation-control/document_prepare/实验全景演示.html";
+</script>
+</body>
+</html>

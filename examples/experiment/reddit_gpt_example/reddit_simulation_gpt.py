@@ -21,6 +21,7 @@ import logging
 import os
 import random
 import sys
+import time
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -29,6 +30,8 @@ from yaml import safe_load
 
 sys.path.append(
     os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
+from experiment.utils import create_model_manager
+
 from camel.models import ModelFactory
 from camel.types import ModelPlatformType, ModelType
 
@@ -97,7 +100,10 @@ async def running(
     inference_configs: dict[str, Any] | None = None,
     init_post_score: int = 0,
     refresh_rec_post_count: int = 10,
+    random_seed: int = 42,
 ) -> None:
+    started_at = time.perf_counter()
+    random.seed(random_seed)
     db_path = DEFAULT_DB_PATH if db_path is None else db_path
     user_path = DEFAULT_USER_PATH if user_path is None else user_path
     pair_path = DEFAULT_PAIR_PATH if pair_path is None else pair_path
@@ -122,17 +128,22 @@ async def running(
 
     twitter_task = asyncio.create_task(infra.running())
 
-    if inference_configs["model_type"][:3] == "gpt":
+    if "backends" in inference_configs:
+        model = create_model_manager(inference_configs)
+    elif inference_configs["model_type"][:3] == "gpt":
         model = ModelFactory.create(
             model_platform=ModelPlatformType.OPENAI,
             model_type=ModelType(inference_configs["model_type"]),
         )
+    else:
+        raise ValueError("Configure inference.backends or a GPT model_type")
     if not controllable_user:
         raise ValueError("Uncontrollable user is not supported")
     else:
         agent_graph, id_mapping = await gen_control_agents_with_data(
             twitter_channel,
             2,
+            models=model,
         )
         agent_graph = await generate_reddit_agents(
             agent_info_path=user_path,
@@ -208,6 +219,7 @@ async def running(
 
     await twitter_task
 
+    social_log.info(f"Simulation wall time: {time.perf_counter() - started_at:.3f} seconds")
     social_log.info("Simulation finish!")
 
 

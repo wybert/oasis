@@ -20,6 +20,7 @@ import logging
 import os
 import random
 import sys
+import time
 from datetime import datetime
 from typing import Any
 
@@ -32,7 +33,7 @@ from yaml import safe_load
 scripts_dir = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.append(scripts_dir)
-from utils import create_model_urls
+from utils import create_model_manager, create_model_urls
 
 from oasis.clock.clock import Clock
 from oasis.social_agent.agents_generator import generate_agents_100w
@@ -78,7 +79,13 @@ async def running(
     model_configs: dict[str, Any] | None = None,
     inference_configs: dict[str, Any] | None = None,
     available_actions: list[ActionType] = None,
+    activate_prob: float = 1.0,
+    random_seed: int = 42,
+    message_window_size: int | None = None,
+    max_comments_per_post: int | None = None,
 ) -> None:
+    started_at = time.perf_counter()
+    random.seed(random_seed)
     db_path = DEFAULT_DB_PATH if db_path is None else db_path
     csv_path = DEFAULT_CSV_PATH if csv_path is None else csv_path
     if os.path.exists(db_path):
@@ -99,7 +106,9 @@ async def running(
                      refresh_rec_post_count=2,
                      max_rec_post_len=2,
                      following_post_count=3)
-    if inference_configs["model_type"][:3] == "gpt":
+    if "backends" in inference_configs:
+        models = create_model_manager(inference_configs)
+    elif inference_configs["model_type"][:3] == "gpt":
         models = ModelFactory.create(
             model_platform=ModelPlatformType.OPENAI,
             model_type=ModelType(inference_configs["model_type"]),
@@ -141,7 +150,12 @@ async def running(
         twitter=infra,
         model=models,
         available_actions=available_actions,
+        message_window_size=message_window_size,
+        max_comments_per_post=max_comments_per_post,
     )
+    for agent in agent_graph:
+        agent.user_info.profile["other_info"].setdefault(
+            "active_threshold", [activate_prob] * 24)
     # agent_graph.visualize("initial_social_graph.png")
 
     for timestep in range(1, num_timesteps + 1):
@@ -154,8 +168,18 @@ async def running(
         if (timestep - 1) % 10 == 0:
             test_results_list = []
             # TODO adaptive number of test agents
+            async def run_test(agent):
+                try:
+                    return await agent.perform_test()
+                except Exception as exc:
+                    return {
+                        "user_id": agent.social_agent_id,
+                        "content": "",
+                        "error": f"{type(exc).__name__}: {exc}",
+                    }
+
             test_tasks = [
-                agent.perform_test() for agent in agent_graph
+                run_test(agent) for agent in agent_graph
                 if agent.social_agent_id < 10
             ]
             test_results = await asyncio.gather(*test_tasks)
@@ -190,6 +214,8 @@ async def running(
 
     await twitter_channel.write_to_receive_queue((None, None, ActionType.EXIT))
     await twitter_task
+    social_log.info(
+        f"Simulation wall time: {time.perf_counter() - started_at:.3f} seconds")
 
 
 if __name__ == "__main__":

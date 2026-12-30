@@ -52,13 +52,19 @@ class SocialEnvironment(Environment):
         "reflects your current inclination based on your profile and "
         "posts content. Do not limit your action in just `like` to like posts")
 
-    def __init__(self, action: SocialAction):
+    def __init__(self, action: SocialAction,
+                 max_comments_per_post: int | None = None):
         self.action = action
+        self.max_comments_per_post = max_comments_per_post
 
     async def get_posts_env(self) -> str:
         posts = await self.action.refresh()
         # TODO: Replace posts json format string to other formats
         if posts["success"]:
+            if self.max_comments_per_post is not None:
+                for post in posts["posts"]:
+                    limit = self.max_comments_per_post
+                    post["comments"] = post["comments"][-limit:] if limit else []
             posts_env = json.dumps(posts["posts"], indent=4)
             posts_env = self.posts_env_template.substitute(posts=posts_env)
         else:
